@@ -536,6 +536,10 @@ And then you can change the virtualhost configuration file as follows:
 <VirtualHost *:80>
 ServerName linshare-upload-request.local
 DocumentRoot /var/www/linshare-ui-upload-request
+# Deny access to admin API
+<LocationMatch "^/linshare/webservice/rest/admin/">
+        Require all denied
+</LocationMatch>
 <Location /linshare>
     ProxyPass http://127.0.0.1:8080/linshare
     ProxyPassReverse http://127.0.0.1:8080/linshare
