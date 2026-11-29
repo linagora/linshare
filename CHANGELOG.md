@@ -1,3 +1,79 @@
+# [6.5.5](https://github.com/linagora/linshare/compare/6.5.4...6.5.5) (2026-11-29) [Download link](http://download.linshare.org/versions/6.5.5/)
+
+**The 6.5.5 release of LinShare is out**
+
+- **core** : 6.5.5 - [changelog](https://github.com/linagora/linshare-core/compare/6.5.4...6.5.5) 
+- **ui-user** : 6.5.5 - [changelog](https://github.com/linagora/linshare-ui-user/compare/v6.5.4...v6.5.5)
+- **ui-admin** : 6.5.5 - [changelog](https://github.com/linagora/linshare-ui-admin/compare/v6.5.4...v6.5.5)
+- **ui-upload-request** : 6.5.5 - [changelog](https://github.com/linagora/linshare-ui-upload-request/compare/v6.5.4...v6.5.5)
+
+>**NB:**
+>Before launching the upgrade process it is recommended to do a backup on the existing data in your Database.
+
+
+#### Main features:
+* Core:
+
+  * **Encryption at rest of stored files** (disabled by default):
+    * Document contents and thumbnails are encrypted with a key managed by a Vault / OpenBao server.
+    * Works with filesystem, GridFS, S3 and Swift storage.
+    * A migration task encrypts the files already stored, and a key rotation task re-wraps them with a new key.
+    * Enabled with `linshare.documents.encryption.write-enabled` / `read-enabled`; see the [encryption at rest administration guide](documentation/EN/administration/how-to-encrypt-files-at-rest.md).
+
+  * Store the client IP address in audit log entries; the header carrying the real client IP behind a reverse proxy can be configured.
+
+* UI-Admin:
+
+  * OIDC: force the redirection to the identity provider to skip the login page, end the SSO session on logout, and allow hiding the logout button by configuration.
+
+
+#### Bug Fixes and improvements:
+* Core:
+
+  * Security and access control:
+    * Refuse to delete an upload request entry through the URL of another upload request.
+    * A guest restricted to some contacts can no longer share with other internal users, nor with another user's private contact list.
+    * Hidden members of the contact lists assigned to a guest are now hidden everywhere (shares, profiles, lists, audit, member search); a guest's contact lists can only be read by the guest, its moderators and administrators, and can't be duplicated when their members are hidden.
+    * Keep a guest's contact lists when one of its moderators is added or removed.
+    * Refuse guest creation by a user who is not allowed to create guests.
+    * Refuse updating a user outside the administrated domains.
+    * Check the administrator's rights on the mail settings and mail footers of other domains (403 instead of 500).
+    * Refuse static calls and object creation in mail template expressions.
+    * Forbid path separators decoded from HTML entities in file names.
+    * Accept only technical account roles when creating a technical account, and check its mail.
+  * Shared spaces: validate the name and parent before creating a shared space, refuse empty or too long names, and match search patterns literally.
+  * Shares: create the share when the recipient notification is disabled; limit the anonymous shares of the top shares statistics to the administered domains; fix the share statistics queries.
+  * Delete a domain together with its mail items, MIME policies and welcome messages.
+  * Send a valid Content-Disposition for file names with accents or special characters.
+  * Answer 400 or 403 instead of 500 on admin user creation and second factor errors.
+  * Report an error when a copied document can't be saved.
+
+* UI-User:
+
+  * Fixed security alert CVE-2026-111497 and escaped interpolation parameters and audit sentences.
+  * The password field no longer displays the password in clear text on the anonymous portal.
+  * Creating an upload request with the default activation date no longer fails.
+  * Redirect a workgroup link the user has no access to.
+  * Fixed the retype check of the change password form.
+  * Guest creation is no longer offered in the autocomplete to users who can't create guests.
+  * Fixed the sidebar description and workgroup search placeholders.
+ 
+* UI-Admin:
+
+  * Fixed security alert CVE-2026-111497 and upgraded dependencies to versions without known vulnerabilities.
+  * The remote server password is hidden in the edit modal.
+  * Email templates, mail contacts and welcome messages are escaped before being displayed; server error messages are no longer altered.
+  * Adding a workspace member now applies the chosen default workgroup role.
+  * Fixed the "unlimited" checkbox in domain functionalities and saving the maintenance mode with the domain cascade setting.
+
+* UI-Upload request:
+ 
+  * Fixed security alert CVE-2026-111497.
+  * Files are no longer uploaded to the previous upload request after opening another upload request link in the same tab.
+  * The upload request password is no longer sent in the query string of upload requests.
+  * The PDF preview now uses pdf.js instead of the unmaintained vue-pdf.
+
+
 # [6.5.4](https://github.com/linagora/linshare/compare/6.5.3...6.5.4) (2026-07-22) [Download link](http://download.linshare.org/versions/6.5.4/)
 
 **The 6.5.4 release of LinShare is out**
