@@ -13,6 +13,7 @@
   * [Document storage](#num9)
   * [Thumbnail engine](#num10)
   * [Additional settings](#num11)
+  * [Audit](#num12)
 
 System settings can be done in the file `/etc/linshare/linshare.properties`.
 >Note:<br/>
@@ -210,3 +211,19 @@ LinShare can encrypt document contents and thumbnails before writing them to the
 -   mail.attchment.limit.size (`393216` by default)
 -   spring.profiles.active (`default,jcloud,mongo,batches` by default)
 -   uota.cron.expression (`000**?` by default)
+
+## <a name="num12">Audit</a>
+
+Since LinShare 6.5.5, the IP address of the client is stored in the audit log entries (MongoDB `audit_log_entries`, field `ipAddress`). It is personal data: it is not returned by the REST API nor written in the logs, and the GDPR anonymization of a user removes it from the entries made by this user (entries recorded under a system account, such as anonymous share downloads or upload request contacts, are not reached). Entries created by batches have no IP address.
+
+-   linshare.audit.client.ip.header: HTTP header holding the IP address of the client (empty by default: the address of the connection is stored, which is the one of the last proxy, not of the client). Use the header filled by the last trusted proxy in front of LinShare:
+    -   Docker, UI containers exposed directly to clients: `X-Forwarded-For`. The UI Apache adds the client address at the end of the list and LinShare uses the last value, so a client can not forge it.
+    -   Kubernetes, ingress-nginx in front of the UI containers: `X-Real-IP`. The ingress overwrites it with the client address and the UI Apache passes it unchanged (`X-Forwarded-For` would give the address of the ingress pod). The ingress must see the client address (`externalTrafficPolicy: Local` on its Service, or PROXY protocol on the load balancer), otherwise a node address is stored.
+
+> Warning :<br />
+Never use `X-Real-IP` when no proxy overwrites it: a client could set any address. The header is trusted from any peer, so the backend and the UI must only be reachable through the proxy (for example with a Kubernetes NetworkPolicy). A value that is not an IP address is ignored.
+
+With the Docker image, add the property to `linshare.extra.properties` in the configuration directory, for example:
+```
+linshare.audit.client.ip.header=X-Forwarded-For
+```
