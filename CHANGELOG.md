@@ -31,6 +31,12 @@
 * Core:
 
   * An upload request link could delete the files deposited in other upload requests, and bypass the "recipients cannot delete" setting ([GHSA-f4mh-2fqc-37jp](https://github.com/linagora/linshare/security/advisories/GHSA-f4mh-2fqc-37jp)). Thanks to **@GSN-Ligma** for the responsible disclosure.
+  * File names: HTML entities such as `&#47;` were decoded into path separators after filtering ([GHSA-x72w-xh46-rf52](https://github.com/linagora/linshare-core/security/advisories/GHSA-x72w-xh46-rf52)).
+  * ZIP archives could contain entries escaping the extraction directory ([GHSA-w358-qvv9-2vj4](https://github.com/linagora/linshare-core/security/advisories/GHSA-w358-qvv9-2vj4)).
+
+* UI-User and UI-Upload request:
+
+  * The admin REST API was reachable through the user and upload request virtual hosts ([GHSA-pmw4-r292-jm34](https://github.com/linagora/linshare/security/advisories/GHSA-pmw4-r292-jm34)). Thanks to **@duy-31** for the responsible disclosure.
 
 
 #### Bug Fixes and improvements:
@@ -44,7 +50,6 @@
     * Refuse updating a user outside the administrated domains.
     * Check the administrator's rights on the mail settings and mail footers of other domains (403 instead of 500).
     * Refuse static calls and object creation in mail template expressions.
-    * Forbid path separators decoded from HTML entities in file names.
     * Accept only technical account roles when creating a technical account, and check its mail.
   * Shared spaces: validate the name and parent before creating a shared space, refuse empty or too long names, and match search patterns literally.
   * Shares: create the share when the recipient notification is disabled; limit the anonymous shares of the top shares statistics to the administered domains; fix the share statistics queries.
