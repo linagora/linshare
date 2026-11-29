@@ -27,11 +27,16 @@
   * OIDC: force the redirection to the identity provider to skip the login page, end the SSO session on logout, and allow hiding the logout button by configuration.
 
 
+#### Security:
+* Core:
+
+  * An upload request link could delete the files deposited in other upload requests, and bypass the "recipients cannot delete" setting ([GHSA-f4mh-2fqc-37jp](https://github.com/linagora/linshare/security/advisories/GHSA-f4mh-2fqc-37jp)). Thanks to **@GSN-Ligma** for the responsible disclosure.
+
+
 #### Bug Fixes and improvements:
 * Core:
 
   * Security and access control:
-    * Refuse to delete an upload request entry through the URL of another upload request.
     * A guest restricted to some contacts can no longer share with other internal users, nor with another user's private contact list.
     * Hidden members of the contact lists assigned to a guest are now hidden everywhere (shares, profiles, lists, audit, member search); a guest's contact lists can only be read by the guest, its moderators and administrators, and can't be duplicated when their members are hidden.
     * Keep a guest's contact lists when one of its moderators is added or removed.
