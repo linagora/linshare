@@ -458,6 +458,10 @@ Pour déployer l'application __LinShare__, il est nécessaire de modifier le fic
 ...
 ServerName linshare-user.local
 DocumentRoot /var/www/linshare-ui-user
+# Interdire l'accès à l'API d'administration
+<LocationMatch "^/linshare/webservice/rest/admin/">
+        Require all denied
+</LocationMatch>
 <Location /linshare>
     ProxyPass http://127.0.0.1:8080/linshare
     ProxyPassReverse http://127.0.0.1:8080/linshare
@@ -552,6 +556,10 @@ Maintenant vous pouvez changer le fichier comme suit :
 <VirtualHost *:80>
 ServerName linshare-upload-request.local
 DocumentRoot /var/www/linshare-ui-upload-request
+# Interdire l'accès à l'API d'administration
+<LocationMatch "^/linshare/webservice/rest/admin/">
+        Require all denied
+</LocationMatch>
 <Location /linshare>
     ProxyPass http://127.0.0.1:8080/linshare
     ProxyPassReverse http://127.0.0.1:8080/linshare
