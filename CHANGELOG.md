@@ -19,6 +19,7 @@
     * Works with filesystem, GridFS, S3 and Swift storage.
     * A migration task encrypts the files already stored, and a key rotation task re-wraps them with a new key.
     * Enabled with `linshare.documents.encryption.write-enabled` / `read-enabled`; see the [encryption at rest administration guide](documentation/EN/administration/how-to-encrypt-files-at-rest.md).
+    * Contributed by **@kelenntech** (Ryan Véricel, Kelenn Tech): thanks for this contribution!
 
   * Store the client IP address in audit log entries; the header carrying the real client IP behind a reverse proxy is set with `linshare.audit.client.ip.header`, see the [audit settings](documentation/EN/administration/configuration-administration.md#num12).
 
