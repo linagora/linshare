@@ -13,6 +13,7 @@
   * [Document storage](#num9)
   * [Thumbnail engine](#num10)
   * [Additional settings](#num11)
+  * [Audit](#num12)
 
 System settings can be done in the file `/etc/linshare/linshare.properties`.
 >Note:<br/>
@@ -104,6 +105,14 @@ Activation of this feature can be done in the administration menu of LinShare. S
 > Warning :<br />
 Even if a job that clears expired data and/or expired shares is configured to run, nothing will be remove unless the setting `job.document.cleaner.activation` is not set to `true`.
 
+Encryption at rest jobs (see [How to encrypt files at rest](how-to-encrypt-files-at-rest.md)):
+
+-   job.encryption.migration.cron.expression: frequency of the job that encrypts the files stored before encryption was enabled (`0 45 0 * * ?`, every day at 0:45 by default). Does nothing unless `linshare.documents.encryption.write-enabled=true`.
+-   job.encryption.rotation.cron.expression: frequency of the job that moves the files from the previous master key to the current one (`0 30 1 * * ?`, every day at 1:30 by default). Does nothing unless `linshare.documents.encryption.previous-key-id` is set or `linshare.documents.encryption.vault.rewrap-enabled=true`.
+
+> Warning :<br />
+In a cluster, run these two jobs on one node only (the `batches` profile).
+
 ## <a name="num7">JWT (JSON Web Token)</a>
 
 -   jwt.global.key.private.path: private key location (by default `/etc/linshare/id_rsa`)
@@ -170,6 +179,18 @@ Here are default added properties :
 ```
 `key` must correspond to a jcloud property, `value` can be added to you Linshare property file as any other property. You can modify this list at will to add new properties to jcloud configuration.
 
+### Encryption at rest
+LinShare can encrypt document contents and thumbnails before writing them to the storage (AES-256-GCM, one key per file, wrapped by a local master key or an OpenBao/Vault transit key). Disabled by default. See [How to encrypt files at rest](how-to-encrypt-files-at-rest.md) for the setup, the migration of existing files and key rotation.
+
+- **linshare.documents.encryption.read-enabled**: decrypt encrypted files on download (`false` by default).
+- **linshare.documents.encryption.write-enabled**: encrypt new files and existing ones (`false` by default). Requires `read-enabled=true`.
+- **linshare.documents.encryption.allow-legacy-read**: serve files still stored in clear (`true` by default). Set it to `false` once every file is encrypted.
+- **linshare.documents.encryption.chunk-size**: size of the encrypted chunks in bytes (`4194304` by default).
+- **linshare.documents.encryption.key-provider**: `local` (key file, for tests) or `vault` (OpenBao/Vault, for production) (`local` by default).
+- **linshare.documents.encryption.key-id** and **linshare.documents.encryption.local.master-key-file**: name and file of the local master key.
+- **linshare.documents.encryption.vault.address**, **vault.token-file**, **vault.transit-key-name**, **vault.allow-insecure-http**: Vault connection.
+- **linshare.documents.encryption.previous-key-id**, **previous-key-provider**, **local.previous-master-key-file**, **vault.previous-transit-key-name**, **vault.rewrap-enabled**: key rotation.
+
 ## <a name="num10">Thumbnail engine</a>
 
 -   linshare.documents.thumbnail.enable :
@@ -190,3 +211,19 @@ Here are default added properties :
 -   mail.attchment.limit.size (`393216` by default)
 -   spring.profiles.active (`default,jcloud,mongo,batches` by default)
 -   uota.cron.expression (`000**?` by default)
+
+## <a name="num12">Audit</a>
+
+Since LinShare 6.5.5, the IP address of the client is stored in the audit log entries (MongoDB `audit_log_entries`, field `ipAddress`). It is personal data: it is not returned by the REST API nor written in the logs, and the GDPR anonymization of a user removes it from the entries made by this user (entries recorded under a system account, such as anonymous share downloads or upload request contacts, are not reached). Entries created by batches have no IP address.
+
+-   linshare.audit.client.ip.header: HTTP header holding the IP address of the client (empty by default: the address of the connection is stored, which is the one of the last proxy, not of the client). Use the header filled by the last trusted proxy in front of LinShare:
+    -   Docker, UI containers exposed directly to clients: `X-Forwarded-For`. The UI Apache adds the client address at the end of the list and LinShare uses the last value, so a client can not forge it.
+    -   Kubernetes, ingress-nginx in front of the UI containers: `X-Real-IP`. The ingress overwrites it with the client address and the UI Apache passes it unchanged (`X-Forwarded-For` would give the address of the ingress pod). The ingress must see the client address (`externalTrafficPolicy: Local` on its Service, or PROXY protocol on the load balancer), otherwise a node address is stored.
+
+> Warning :<br />
+Never use `X-Real-IP` when no proxy overwrites it: a client could set any address. The header is trusted from any peer, so the backend and the UI must only be reachable through the proxy (for example with a Kubernetes NetworkPolicy). A value that is not an IP address is ignored.
+
+With the Docker image, add the property to `linshare.extra.properties` in the configuration directory, for example:
+```
+linshare.audit.client.ip.header=X-Forwarded-For
+```

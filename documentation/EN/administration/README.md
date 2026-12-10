@@ -18,6 +18,8 @@
 
 * How to [use file versioning on LinShare](how-to-use-file-versioning.md).
 
+* How to [encrypt files at rest](how-to-encrypt-files-at-rest.md).
+
 * [Lockout accounts](account-lockout-policy.md)
 
 * How to [configure password policy](configuration-password-policy.md)
