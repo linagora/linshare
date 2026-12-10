@@ -31,7 +31,7 @@
 #### Security:
 * Core:
 
-  * An upload request link could delete the files deposited in other upload requests, and bypass the "recipients cannot delete" setting ([GHSA-f4mh-2fqc-37jp](https://github.com/linagora/linshare/security/advisories/GHSA-f4mh-2fqc-37jp)). Thanks to **@GSN-Ligma** for the responsible disclosure.
+  * An upload request link could delete the files deposited in other upload requests, and bypass the "recipients cannot delete" setting. Thanks to **@GSN-Ligma** for the responsible disclosure.
   * File names: HTML entities such as `&#47;` were decoded into path separators after filtering ([GHSA-x72w-xh46-rf52](https://github.com/linagora/linshare-core/security/advisories/GHSA-x72w-xh46-rf52)).
   * ZIP archives could contain entries escaping the extraction directory ([GHSA-w358-qvv9-2vj4](https://github.com/linagora/linshare-core/security/advisories/GHSA-w358-qvv9-2vj4)).
 
