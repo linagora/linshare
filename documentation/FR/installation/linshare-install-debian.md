@@ -458,6 +458,13 @@ Pour déployer l'application __LinShare__, il est nécessaire de modifier le fic
 ...
 ServerName linshare-user.local
 DocumentRoot /var/www/linshare-ui-user
+
+# Toujours revalider la page d'entrée : index.html pointe vers les fichiers de la version installée,
+# une copie en cache continuerait à charger l'ancienne version après une mise à jour.
+<FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+</FilesMatch>
+
 # Interdire l'accès à l'API d'administration
 <LocationMatch "^/linshare/webservice/rest/admin/">
         Require all denied

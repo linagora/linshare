@@ -457,6 +457,13 @@ To deploy the __LinShare__ application, it is necessary to create the virtualhos
 ...
 ServerName linshare-user.local
 DocumentRoot /var/www/linshare-ui-user
+
+# Always revalidate the entry page: index.html points to the files of the installed version,
+# so a cached copy would keep loading the previous version after an upgrade.
+<FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+</FilesMatch>
+
 # Deny access to admin API
 <LocationMatch "^/linshare/webservice/rest/admin/">
         Require all denied
