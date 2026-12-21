@@ -498,6 +498,13 @@ To deploy the __LinShare__ administration interface, it is necessary to create t
 <VirtualHost *:80>
 ServerName linshare-admin.local
 DocumentRoot /var/www/linshare-ui-admin
+
+# Always revalidate the entry page: index.html points to the files of the installed version,
+# so a cached copy would keep loading the previous version after an upgrade.
+<FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+</FilesMatch>
+
 <Location /linshare>
     ProxyPass http://127.0.0.1:8080/linshare
     ProxyPassReverse http://127.0.0.1:8080/linshare
