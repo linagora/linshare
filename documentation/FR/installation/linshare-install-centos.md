@@ -442,6 +442,13 @@ Pour déployer l'application __LinShare__, il est nécessaire de créer le fichi
 ...
 ServerName linshare-user.local
 DocumentRoot /var/www/linshare-ui-user
+
+# Toujours revalider la page d'entrée : index.html pointe vers les fichiers de la version installée,
+# une copie en cache continuerait à charger l'ancienne version après une mise à jour.
+<FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+</FilesMatch>
+
 # Interdire l'accès à l'API d'administration
 <LocationMatch "^/linshare/webservice/rest/admin/">
         Require all denied
@@ -489,6 +496,13 @@ Pour déployer l’interface d’administration de __LinShare__, il est nécessa
 ...
 ServerName linshare-admin.local
 DocumentRoot /var/www/linshare-ui-admin
+
+# Toujours revalider la page d'entrée : index.html pointe vers les fichiers de la version installée,
+# une copie en cache continuerait à charger l'ancienne version après une mise à jour.
+<FilesMatch "^index\.html$">
+    Header set Cache-Control "no-cache"
+</FilesMatch>
+
 <Location /linshare>
     ProxyPass http://127.0.0.1:8080/linshare
     ProxyPassReverse http://127.0.0.1:8080/linshare
