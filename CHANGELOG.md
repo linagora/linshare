@@ -1,3 +1,88 @@
+# [6.5.6](https://github.com/linagora/linshare/compare/6.5.5...6.5.6) (2027-01-01) [Download link](http://download.linshare.org/versions/6.5.6/)
+
+**The 6.5.6 release of LinShare is out**
+
+- **core** : 6.5.6 - [changelog](https://github.com/linagora/linshare-core/compare/6.5.5...6.5.6) 
+- **ui-user** : 6.5.6 - [changelog](https://github.com/linagora/linshare-ui-user/compare/v6.5.5...v6.5.6)
+- **ui-admin** : 6.5.6 - [changelog](https://github.com/linagora/linshare-ui-admin/compare/v6.5.5...v6.5.6)
+- **ui-upload-request** : 6.5.6 - [changelog](https://github.com/linagora/linshare-ui-upload-request/compare/v6.5.5...v6.5.6)
+
+>**NB:**
+>Before launching the upgrade process it is recommended to do a backup on the existing data in your Database.
+>There is no database migration script for this version.
+
+
+#### Settings to check before upgrading:
+
+These security fixes change the default behaviour of the backend. Check them if you are concerned:
+
+  * **Web applications calling the LinShare API from another origin**: cross-origin requests are now refused by default. Declare the trusted origins in `linshare.cors.allowed-origins`, for example `https://app.example.com,https://*.example.org`. The LinShare UIs served on the same origin as the API do not need it.
+  * **OIDC with several clients**, such as a mobile application: only the tokens issued for `oidc.client.id` are now accepted. List all the clients in `oidc.allowed.audiences`, for example `linshare,linshare-mobile`.
+  * **OIDC role claim**: only the `SIMPLE` and `ADMIN` roles are now taken from the claim; any other value gives the default role of the domain.
+  * **Documents created from a URL of your internal network**: only http and https URLs to public addresses are now downloaded, without any proxy. Declare the internal addresses or networks to allow in `linshare.rest.files.url.allowed.networks`, for example `10.1.0.0/16`.
+
+See the [system settings](documentation/EN/administration/configuration-administration.md) in the administration guide for the details.
+
+This change concerns the deployments with Docker:
+
+  * **`linshare-ui-user` Docker image**: Apache now runs as an unprivileged user and listens on port `8080` instead of `80`, like the `linshare-ui-admin` and `linshare-ui-upload-request` images. Update the port mappings (`-p 80:80` becomes `-p 80:8080`), the reverse proxy, the Kubernetes services and the health checks.
+
+
+#### Main features:
+* Core:
+
+  * Encryption at rest: the transit engine can now be in an OpenBao / Vault namespace, and mounted on another path than `transit`. Set `linshare.documents.encryption.vault.namespace` and `linshare.documents.encryption.vault.transit-mount`. Without them, nothing changes. See [How to encrypt files at rest](documentation/EN/administration/how-to-encrypt-files-at-rest.md).
+  * Encryption at rest: the access to OpenBao / Vault is tried at startup. If the token is refused, or if the server is sealed or does not answer, LinShare starts and logs an error with the likely cause.
+
+
+#### Security:
+* Core:
+
+  * Upload from a URL: the server could be made to read local files or to call internal addresses. The scheme and the address are now checked, for each redirect too.
+  * Upload from a URL: the download now stops at the announced size or at the maximum file size of the account, and its duration is limited (`linshare.rest.files.url.idle.timeout`, `linshare.rest.files.url.total.timeout`).
+  * CORS: any web site could call the API with the session of a logged-in user.
+  * OIDC: tokens issued for another application of the same identity provider were accepted, and the access token and the ID token could belong to two different users.
+  * OIDC: the role claim could give any role, including super administrator, when the profile is created.
+  * Shares: the access control of the shares has been strengthened.
+  * Anonymous shares: the cookie holding the password now has the `Secure` and `HttpOnly` flags.
+  * Encryption at rest: the authentication tag of an empty encrypted file is now checked, and the name of the transit key is checked at startup.
+
+* UI-User:
+
+  * Upgraded lodash to 4.18.1 (CVE-2025-13465, CVE-2026-2950, CVE-2026-4800).
+  * Patched AngularJS 1.8.3, which is no longer maintained (CVE-2026-155758, CVE-2026-155759, CVE-2026-11998, CVE-2026-133441), stopped interpolating user text in text areas (CVE-2022-25869), and removed the unused angular-resource (CVE-2023-26117).
+
+
+#### Bug Fixes and improvements:
+* Core:
+
+  * Uploads:
+    * A file sent in chunks no longer has a wrong content when the chunks are not received in order.
+    * Asynchronous uploads now work with the delegation API.
+    * An asynchronous upload which can not be processed is now marked as failed.
+    * Temporary files are now deleted when an upload fails or when the announced size is wrong.
+    * Uploading from a URL to the personal space is now refused in maintenance mode.
+  * GDPR: the batch now anonymizes the audit entries of the upload request groups, once all their upload requests have been closed for more than a year.
+  * Reading the permissions of a technical account with the admin API no longer fails.
+
+* UI-User:
+
+  * Shares created while files are being uploaded:
+    * They are now sent; they were shown as done without being sent.
+    * Each share keeps its own recipients and options; a share could be sent to the recipients of another one.
+    * Removing a contact list from a waiting share is now applied.
+  * A share refused by the server is now shown as failed, and the form keeps its content to try again.
+  * The header button of the forward form now forwards the files, and a second click no longer sends them twice.
+  * Cancelling a share, or changing page, while it is being sent no longer closes, empties or locks the next form.
+  * The copyright shows the current year.
+  * After an upgrade, browsers no longer keep loading the previous version from their cache (Docker image). For the other installations, see the Apache configuration in the installation guide.
+
+* UI-Admin:
+
+  * The visibility of a contact list is now chosen with Public / Private radio buttons instead of a checkbox.
+  * After an upgrade, browsers no longer keep loading the previous version from their cache (Docker image). For the other installations, see the Apache configuration in the installation guide.
+
+
 # [6.5.5](https://github.com/linagora/linshare/compare/6.5.4...6.5.5) (2026-11-29) [Download link](http://download.linshare.org/versions/6.5.5/)
 
 **The 6.5.5 release of LinShare is out**

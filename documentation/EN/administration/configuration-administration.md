@@ -6,6 +6,7 @@
       * [MongoDB](#num22)
   * [SMTP Settings](#num3)
   * [SSO](#num4)
+      * [OIDC](#num41)
   * [ClamAV antivirus ](#num5)
   * [Job scheduler](#num6)
   * [JWT (JSON Web Token)](#num7)
@@ -14,6 +15,8 @@
   * [Thumbnail engine](#num10)
   * [Additional settings](#num11)
   * [Audit](#num12)
+  * [Cross-origin requests (CORS)](#num13)
+  * [Documents created from a URL](#num14)
 
 System settings can be done in the file `/etc/linshare/linshare.properties`.
 >Note:<br/>
@@ -79,6 +82,23 @@ Here are all parameters from the __properties__ file:
 
 > Note:<br />
 Concret example would be the creation of several domains invited in LinShare with several URLs. It would be then possible to force each vhost to search for an authenticated user in a specific domain.
+
+### <a name="num41">OIDC</a>
+
+See the installation guides for the setup with [LemonLDAP::NG](../installation/sso-lemonldap-using-OIDC-opaque-tokens.md) or [Microsoft Azure](../installation/sso-microsoft-azure-using-OIDC-JWT-tokens.md).
+
+-   oidc.on : enable OIDC (`false` by default).
+-   oidc.issuerUri : URL of the identity provider (`http://auth.linshare.local` by default).
+-   oidc.client.id and oidc.client.secret : LinShare client registered at the identity provider (`linshare` by default).
+-   oidc.allowed.audiences (since LinShare 6.5.6) : comma-separated list of the OIDC clients whose tokens are accepted. Empty by default: only `oidc.client.id` is accepted. When it is set, it replaces `oidc.client.id`, which must be in the list too. For example, with a mobile application:
+```
+oidc.allowed.audiences=linshare,linshare-mobile
+```
+
+A token issued for another client is refused, and the backend logs a warning starting with `OIDC ID token refused`, `OIDC tokens refused` or `OIDC opaque token refused`. It usually gives the client to add, if you trust it.
+
+> Note:<br />
+Since LinShare 6.5.6, only the `SIMPLE` and `ADMIN` roles are taken from the OIDC role claim. Any other value gives the default role of the domain.
 
 ## <a name="num5">ClamAV antivirus</a>
 
@@ -189,6 +209,7 @@ LinShare can encrypt document contents and thumbnails before writing them to the
 - **linshare.documents.encryption.key-provider**: `local` (key file, for tests) or `vault` (OpenBao/Vault, for production) (`local` by default).
 - **linshare.documents.encryption.key-id** and **linshare.documents.encryption.local.master-key-file**: name and file of the local master key.
 - **linshare.documents.encryption.vault.address**, **vault.token-file**, **vault.transit-key-name**, **vault.allow-insecure-http**: Vault connection.
+- **linshare.documents.encryption.vault.namespace** (empty by default) and **vault.transit-mount** (`transit` by default), since LinShare 6.5.6: namespace and mount path of the transit engine.
 - **linshare.documents.encryption.previous-key-id**, **previous-key-provider**, **local.previous-master-key-file**, **vault.previous-transit-key-name**, **vault.rewrap-enabled**: key rotation.
 
 ## <a name="num10">Thumbnail engine</a>
@@ -227,3 +248,32 @@ With the Docker image, add the property to `linshare.extra.properties` in the co
 ```
 linshare.audit.client.ip.header=X-Forwarded-For
 ```
+
+## <a name="num13">Cross-origin requests (CORS)</a>
+
+Since LinShare 6.5.6, a web application served on another origin (scheme, host and port) than the API can call it from a browser only if its origin is declared. The LinShare UIs served on the same origin as the API do not need it.
+
+-   linshare.cors.allowed-origins : comma-separated list of the allowed origins (empty by default: every cross-origin request is refused by the browsers). Each origin can be:
+    -   an exact origin: `https://app.example.com`;
+    -   all the subdomains of a domain: `https://*.example.org`;
+    -   any port of a host: `https://app.example.com:[*]`.
+
+For example:
+```
+linshare.cors.allowed-origins=https://app.example.com,https://*.example.org
+```
+
+> Warning :<br />
+An allowed origin can call the API with the session of the logged-in user: declare only origins you trust. LinShare refuses to start if a value is not one of these forms, `*` alone included.
+
+## <a name="num14">Documents created from a URL</a>
+
+LinShare can create a document from a URL: the server downloads the file itself. Since LinShare 6.5.6, only `http` and `https` URLs to public addresses are downloaded, and never through a proxy, even one configured for the JVM. Each redirect is checked too.
+
+-   linshare.rest.files.url.allowed.networks : comma-separated list of the non-public IP addresses or networks (CIDR) from which a download is allowed, for example `10.1.0.0/16,192.168.1.10,fd00::/8` (empty by default: public addresses only).
+-   linshare.rest.files.url.max.redirects : maximum number of redirects followed (`5` by default).
+-   linshare.rest.files.url.idle.timeout : maximum duration, in seconds, of the connection and of each wait for data (`60` by default).
+-   linshare.rest.files.url.total.timeout : maximum duration, in seconds, of a whole download (`1800` by default).
+
+> Warning :<br />
+Every user who can create a document from a URL can read what the server can reach in the allowed networks. Declare the smallest networks possible, or single addresses.

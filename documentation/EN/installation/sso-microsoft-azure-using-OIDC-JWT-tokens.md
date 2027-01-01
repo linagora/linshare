@@ -129,6 +129,13 @@ oidc.client.id={client_id}
 oidc.client.secret={secret}
 ```
 
+Since LinShare 6.5.6, only the tokens issued for `oidc.client.id` are accepted. If other clients are used
+for LinShare, such as the mobile application, list them all, `oidc.client.id` included:
+```
+oidc.allowed.audiences={client_id},{mobile_client_id}
+```
+See the [OIDC settings](../administration/configuration-administration.md#num41) for the details.
+
 Finally just restart Tomcat : `systemctl restart tomcat`.
 
 
