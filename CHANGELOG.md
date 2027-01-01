@@ -38,12 +38,12 @@ This change concerns the deployments with Docker:
 #### Security:
 * Core:
 
-  * Upload from a URL: the server could be made to read local files or to call internal addresses. The scheme and the address are now checked, for each redirect too.
-  * Upload from a URL: the download now stops at the announced size or at the maximum file size of the account, and its duration is limited (`linshare.rest.files.url.idle.timeout`, `linshare.rest.files.url.total.timeout`).
+  * Upload from a URL: the server could be made to read local files or to call internal addresses. The scheme and the address are now checked, for each redirect too ([GHSA-qmr3-gw96-c9p2](https://github.com/linagora/linshare/security/advisories/GHSA-qmr3-gw96-c9p2)). Thanks to **@Soheib68** and **@torresxdev** for the responsible disclosure.
+  * Upload from a URL: the download now stops at the announced size or at the maximum file size of the account, and its duration is limited (`linshare.rest.files.url.idle.timeout`, `linshare.rest.files.url.total.timeout`) ([GHSA-wpg7-pjmj-w3cg](https://github.com/linagora/linshare-core/security/advisories/GHSA-wpg7-pjmj-w3cg)).
   * CORS: any web site could call the API with the session of a logged-in user.
-  * OIDC: tokens issued for another application of the same identity provider were accepted, and the access token and the ID token could belong to two different users.
-  * OIDC: the role claim could give any role, including super administrator, when the profile is created.
-  * Shares: the access control of the shares has been strengthened.
+  * OIDC: tokens issued for another application of the same identity provider were accepted, and the access token and the ID token could belong to two different users ([GHSA-h9m3-2vxx-7wp4](https://github.com/linagora/linshare/security/advisories/GHSA-h9m3-2vxx-7wp4)). Thanks to **@GSN-Ligma** for the responsible disclosure.
+  * OIDC: the role claim could give any role, including super administrator, when the profile is created ([GHSA-5q47-rxw3-6rwf](https://github.com/linagora/linshare-core/security/advisories/GHSA-5q47-rxw3-6rwf)).
+  * Shares: any authenticated user could read the details of the share of another user, or delete it, knowing its identifier ([GHSA-q6f9-xq2g-3gv8](https://github.com/linagora/linshare/security/advisories/GHSA-q6f9-xq2g-3gv8)). Thanks to **@Santoshkumarpuppala** for the responsible disclosure.
   * Anonymous shares: the cookie holding the password now has the `Secure` and `HttpOnly` flags.
   * Encryption at rest: the authentication tag of an empty encrypted file is now checked, and the name of the transit key is checked at startup.
 
@@ -116,7 +116,7 @@ This change concerns the deployments with Docker:
 #### Security:
 * Core:
 
-  * An upload request link could delete the files deposited in other upload requests, and bypass the "recipients cannot delete" setting. Thanks to **@GSN-Ligma** for the responsible disclosure.
+  * An upload request link could delete the files deposited in other upload requests, and bypass the "recipients cannot delete" setting ([GHSA-f4mh-2fqc-37jp](https://github.com/linagora/linshare/security/advisories/GHSA-f4mh-2fqc-37jp)). Thanks to **@GSN-Ligma** for the responsible disclosure.
   * File names: HTML entities such as `&#47;` were decoded into path separators after filtering ([GHSA-x72w-xh46-rf52](https://github.com/linagora/linshare-core/security/advisories/GHSA-x72w-xh46-rf52)).
   * ZIP archives could contain entries escaping the extraction directory ([GHSA-w358-qvv9-2vj4](https://github.com/linagora/linshare-core/security/advisories/GHSA-w358-qvv9-2vj4)).
 
