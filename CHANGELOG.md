@@ -1,4 +1,4 @@
-# [6.5.6](https://github.com/linagora/linshare/compare/6.5.5...6.5.6) (RELEASE_DATE) [Download link](http://download.linshare.org/versions/6.5.6/)
+# [6.5.6](https://github.com/linagora/linshare/compare/6.5.5...6.5.6) (2027-01-01) [Download link](http://download.linshare.org/versions/6.5.6/)
 
 **The 6.5.6 release of LinShare is out**
 
@@ -21,6 +21,8 @@ These security fixes change the default behaviour of the backend. Check them if 
   * **OIDC role claim**: only the `SIMPLE` and `ADMIN` roles are now taken from the claim; any other value gives the default role of the domain.
   * **Documents created from a URL of your internal network**: only http and https URLs to public addresses are now downloaded, without any proxy. Declare the internal addresses or networks to allow in `linshare.rest.files.url.allowed.networks`, for example `10.1.0.0/16`.
 
+See the [system settings](documentation/EN/administration/configuration-administration.md) in the administration guide for the details.
+
 This change concerns the deployments with Docker:
 
   * **`linshare-ui-user` Docker image**: Apache now runs as an unprivileged user and listens on port `8080` instead of `80`, like the `linshare-ui-admin` and `linshare-ui-upload-request` images. Update the port mappings (`-p 80:80` becomes `-p 80:8080`), the reverse proxy, the Kubernetes services and the health checks.
@@ -29,7 +31,7 @@ This change concerns the deployments with Docker:
 #### Main features:
 * Core:
 
-  * Encryption at rest: the transit engine can now be in an OpenBao / Vault namespace, and mounted on another path than `transit`. Set `linshare.documents.encryption.vault.namespace` and `linshare.documents.encryption.vault.transit-mount`. Without them, nothing changes.
+  * Encryption at rest: the transit engine can now be in an OpenBao / Vault namespace, and mounted on another path than `transit`. Set `linshare.documents.encryption.vault.namespace` and `linshare.documents.encryption.vault.transit-mount`. Without them, nothing changes. See [How to encrypt files at rest](documentation/EN/administration/how-to-encrypt-files-at-rest.md).
   * Encryption at rest: the access to OpenBao / Vault is tried at startup. If the token is refused, or if the server is sealed or does not answer, LinShare starts and logs an error with the likely cause.
 
 

@@ -59,6 +59,8 @@ All the settings are in `/etc/linshare/linshare.properties`. Restart Tomcat afte
 | `linshare.documents.encryption.vault.allow-insecure-http` | `false` | Accept an `http://` Vault address. The Vault token is then sent in clear on the network: for tests, or for a Vault on the same host only. |
 | `linshare.documents.encryption.vault.token-file` | | `vault` only: file holding the Vault token. The token is never written in the properties file. The file is read again whenever Vault refuses the token (HTTP 403), so a Vault Agent can renew it without restarting LinShare. |
 | `linshare.documents.encryption.vault.transit-key-name` | | `vault` only: name of the transit key. With `vault`, this name is used as key id and `key-id` is ignored. |
+| `linshare.documents.encryption.vault.namespace` | | `vault` only, since 6.5.6: OpenBao/Vault namespace holding the transit engine, e.g. `secnumcloud/deployment-1`. Empty: the root namespace. The token must come from this namespace or from a parent. |
+| `linshare.documents.encryption.vault.transit-mount` | `transit` | `vault` only, since 6.5.6: mount path of the transit engine in that namespace, e.g. `linshare-transit`. |
 
 #### Key rotation (optional)
 
@@ -97,6 +99,11 @@ LinShare refuses to start, with a message naming the properties, when:
 * the Vault address uses `http://` and `vault.allow-insecure-http=false`;
 * a required property of the chosen key provider is missing;
 * the local key file is missing, unreadable or not exactly 32 bytes long.
+
+Since 6.5.6, LinShare also tries the access to OpenBao/Vault at startup, by encrypting and decrypting
+with the transit key. If the token is refused, or if the server is sealed or does not answer, LinShare
+**starts anyway** and logs an error with the likely cause: uploads and downloads of encrypted files fail
+until it is solved. A server that does not answer delays the startup by about 10 seconds.
 
 ### 4) Enabling encryption
 
@@ -161,6 +168,15 @@ linshare.documents.encryption.vault.token-file=/etc/linshare/vault/token
 linshare.documents.encryption.vault.transit-key-name=linshare-kek
 ```
 
+If the transit engine is in a namespace, or mounted on another path than `transit`, run the commands
+above in this namespace, replace `transit/` with the mount path in the commands and in the policy, and add
+for example:
+
+```
+linshare.documents.encryption.vault.namespace=secnumcloud/deployment-1
+linshare.documents.encryption.vault.transit-mount=linshare-transit
+```
+
 After the restart, every new file is encrypted. If Vault cannot be reached, uploads fail with error
 `3013` and downloads of encrypted files with error `3012`.
 
@@ -209,6 +225,11 @@ linshare.documents.encryption.local.previous-master-key-file=/etc/linshare/keys/
 New files use the new key, and files not yet rotated are still readable with the previous one. The
 rotation batch then moves every file onto the new key. Once a run reports `errors: 0`, remove the
 `previous-*` properties, restart, and retire the previous key.
+
+> Warning:<br/>
+A previous transit key is read in the same namespace and on the same mount path as the current one. Files
+encrypted with a transit key of another namespace or mount path cannot be rotated to the new one: do not
+change these two settings once files have been encrypted.
 
 #### New version of the same Vault key
 

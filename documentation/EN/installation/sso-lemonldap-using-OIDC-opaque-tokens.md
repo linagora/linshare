@@ -101,6 +101,15 @@ oidc.client.id=linshare
 oidc.client.secret=linshare
 ```
 
+### Accepted clients since 6.5.6
+
+Since LinShare 6.5.6, only the tokens issued for `oidc.client.id` are accepted. If other clients are used
+for LinShare, such as the mobile application, list them all, `oidc.client.id` included:
+```
+oidc.allowed.audiences=linshare,linshare-mobile
+```
+See the [OIDC settings](../administration/configuration-administration.md#num41) for the details.
+
 ### Token setting after 6.0.2
 
 To use OIDC opaque token :   
