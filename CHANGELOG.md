@@ -21,6 +21,10 @@ These security fixes change the default behaviour of the backend. Check them if 
   * **OIDC role claim**: only the `SIMPLE` and `ADMIN` roles are now taken from the claim; any other value gives the default role of the domain.
   * **Documents created from a URL of your internal network**: only http and https URLs to public addresses are now downloaded, without any proxy. Declare the internal addresses or networks to allow in `linshare.rest.files.url.allowed.networks`, for example `10.1.0.0/16`.
 
+This change concerns the deployments with Docker:
+
+  * **`linshare-ui-user` Docker image**: Apache now runs as an unprivileged user and listens on port `8080` instead of `80`, like the `linshare-ui-admin` and `linshare-ui-upload-request` images. Update the port mappings (`-p 80:80` becomes `-p 80:8080`), the reverse proxy, the Kubernetes services and the health checks.
+
 
 #### Main features:
 * Core:
@@ -68,10 +72,12 @@ These security fixes change the default behaviour of the backend. Check them if 
   * The header button of the forward form now forwards the files, and a second click no longer sends them twice.
   * Cancelling a share, or changing page, while it is being sent no longer closes, empties or locks the next form.
   * The copyright shows the current year.
+  * After an upgrade, browsers no longer keep loading the previous version from their cache (Docker image). For the other installations, see the Apache configuration in the installation guide.
 
 * UI-Admin:
 
   * The visibility of a contact list is now chosen with Public / Private radio buttons instead of a checkbox.
+  * After an upgrade, browsers no longer keep loading the previous version from their cache (Docker image). For the other installations, see the Apache configuration in the installation guide.
 
 
 # [6.5.5](https://github.com/linagora/linshare/compare/6.5.4...6.5.5) (2026-11-29) [Download link](http://download.linshare.org/versions/6.5.5/)
