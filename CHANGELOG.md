@@ -41,6 +41,7 @@ This change concerns the deployments with Docker:
   * CORS: any web site could call the API with the session of a logged-in user.
   * OIDC: tokens issued for another application of the same identity provider were accepted, and the access token and the ID token could belong to two different users.
   * OIDC: the role claim could give any role, including super administrator, when the profile is created.
+  * Shares: the access control of the shares has been strengthened.
   * Anonymous shares: the cookie holding the password now has the `Secure` and `HttpOnly` flags.
   * Encryption at rest: the authentication tag of an empty encrypted file is now checked, and the name of the transit key is checked at startup.
 
